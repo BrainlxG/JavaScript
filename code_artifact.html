@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Качалка-Гочи" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#080b14" />
+  <title>КАЧАЛКА-ГОЧИ: Шаурмяу, Жим и Тренболон</title>
+
+  <style>
+    :root {
+      --bg-deep: #070a12;
+      --bg-panel: rgba(18, 24, 39, 0.78);
+      --bg-card: rgba(24, 32, 52, 0.74);
+      --bg-dark: rgba(9, 13, 24, 0.85);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --lime: #a3e635;
+      --lime-glow: rgba(163, 230, 53, 0.25);
+      --amber: #fbbf24;
+      --amber-glow: rgba(251, 191, 36, 0.25);
+      --rose: #f43f5e;
+      --rose-glow: rgba(244, 63, 94, 0.25);
+      --cyan: #22d3ee;
+      --purple: #c084fc;
+      --emerald: #34d399;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 88% 16%, rgba(244, 63, 94, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(163, 230, 53, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, #0b1020 0%, #060911 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 12px;
+      overflow-x: hidden;
+      line-height: 1.38;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Non-blocking decorative layers — GUARANTEED NEVER TO BLOCK CLICKS */
+    .no-pointer,
+    #fxCanvas,
+    #toxicHazeOverlay,
+    #speechBubblesLayer,
+    #reactionsOverlay,
+    #toastContainer {
+      pointer-events: none !important;
+    }
+
+    /* Strictly hidden modals & elements */
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* App Shell & View Modes */
+    #appShell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: max-width 0.28s ease;
+    }
+
+    #appShell.mode-mac {
+      max-width: 470px;
+    }
+
+    #appShell.mode-mobile {
+      max-width: 430px;
+    }
+
+    /* Glassmorphism Sonoma Surfaces */
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .char-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-stasik { border-left: 4px solid var(--lime); }
+    .card-madzhamet { border-left: 4px solid var(--amber); }
+    .card-artur { border-left: 4px solid var(--rose); }
+
+    /* Interactive Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-main);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn:hover {
+      filter: brightness(1.13);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    .btn-care {
+      flex-direction: column;
+      padding: 10px 8px;
+      text-align: center;
+      line-height: 1.18;
+      font-size: 11.5px;
+      min-height: 58px;
+    }
+
+    .btn-care .ico {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .btn-lime {
+      background: linear-gradient(180deg, rgba(163, 230, 53, 0.24), rgba(101, 163, 13, 0.22));
+      border-color: rgba(163, 230, 53, 0.42);
+      color: #ecfccb;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.25), rgba(217, 119, 6, 0.22));
+      border-color: rgba(251, 191, 36, 0.44);
+      color: #fef3c7;
+    }
+
+    .btn-rose {
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.26), rgba(190, 18, 60, 0.22));
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #ffe4e6;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #22d3ee, #34d399);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #04131a;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.26);
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, rgba(192, 132, 252, 0.26), rgba(126, 34, 206, 0.24));
+      border-color: rgba(192, 132, 252, 0.44);
+      color: #f3e8ff;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.25), rgba(5, 150, 105, 0.24));
+      border-color: rgba(52, 211, 153, 0.44);
+      color: #d1fae5;
+    }
+
+    /* Header Layout */
+    .top-header {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mac-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mac-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #bef264, #fde047, #fb7185);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .badge-lvl {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(163, 230, 53, 0.16);
+      border: 1px solid rgba(163, 230, 53, 0.4);
+      color: var(--lime);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .mode-switcher {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-dark);
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mode-btn.active {
+      background: rgba(99, 102, 241, 0.32);
+      color: #e0e7ff;
+      border-color: rgba(129, 140, 248, 0.5);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Online 4-Slot Bar */
+    .online-bar {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-dark);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(115px, 1fr));
+      gap: 6px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .player-slot {
+      background: rgba(12, 18, 32, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: 11px;
+    }
+
+    .player-slot.me {
+      border-color: rgba(163, 230, 53, 0.5);
+      background: rgba(26, 46, 22, 0.45);
+    }
+
+    .player-slot.empty {
+      border-style: dashed;
+      color: #64748b;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .slot-info {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .slot-name {
+      font-weight: 800;
+      color: #f1f5f9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-dev {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .emoji-dock {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-dark);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .emoji-btn {
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .emoji-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.14);
+    }
+
+    /* Main Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    #appShell.mode-mac .main-grid,
+    #appShell.mode-mobile .main-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Air & Brotherhood XP Strip */
+    .gym-strip {
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .air-meter-wrap {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(6, 10, 19, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.28s ease, background 0.28s ease;
+    }
+
+    /* Interactive Stage */
+    .stage-panel {
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9.4;
+      background: #090d18;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #gymSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .svg-clickable {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .svg-clickable:hover {
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+    }
+
+    #toxicHazeOverlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: radial-gradient(circle, rgba(132, 204, 22, 0.22) 0%, rgba(63, 98, 18, 0.58) 100%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 6;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 8;
+    }
+
+    #speechBubblesLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* Speech Bubbles */
+    .speech-bubble {
+      position: absolute;
+      max-width: 220px;
+      background: rgba(8, 12, 22, 0.94);
+      border: 2px solid var(--lime);
+      color: #f8fafc;
+      padding: 7px 10px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+      animation: bubblePop 4.1s ease-out forwards;
+    }
+
+    .speech-bubble.stasik { left: 3%; top: 7%; border-color: var(--lime); }
+    .speech-bubble.madzhamet { left: 35%; top: 5%; border-color: var(--amber); }
+    .speech-bubble.artur { right: 3%; top: 6%; border-color: var(--rose); }
+
+    /* Mac Compact Quick Dock */
+    .mac-dock {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mac-dock-group {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 7px;
+      text-align: center;
+    }
+
+    .mac-dock-title {
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mac-dock-btns {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* Character Cards Details */
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mood-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .care-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .care-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    /* Mobile Character Tabs */
+    .mobile-tabs {
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+      border: 1px solid transparent;
+    }
+
+    .tab-btn.active-stasik { background: var(--lime-glow); color: #ecfccb; border-color: rgba(163, 230, 53, 0.5); }
+    .tab-btn.active-madzhamet { background: var(--amber-glow); color: #fef3c7; border-color: rgba(251, 191, 36, 0.5); }
+    .tab-btn.active-artur { background: var(--rose-glow); color: #ffe4e6; border-color: rgba(244, 63, 94, 0.5); }
+
+    /* Live Feed Log */
+    .feed-panel {
+      padding: 12px 14px;
+    }
+
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 135px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(9, 13, 24, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 11.5px;
+    }
+
+    .log-time {
+      font-size: 10px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    /* Emergency Coop Banner */
+    .emergency-banner {
+      padding: 11px 14px;
+      border: 2px solid rgba(244, 63, 94, 0.75);
+      background: rgba(76, 5, 25, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: pulseAlert 1.4s ease-in-out infinite;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 6, 14, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .close-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(8, 12, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--lime);
+    }
+
+    .upgrade-item {
+      background: rgba(9, 13, 24, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Overlays: Floating Reactions & Toasts */
+    #reactionsOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      overflow: hidden;
+    }
+
+    .fly-reaction {
+      position: absolute;
+      bottom: 12%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      animation: floatUp 3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #toastContainer {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 420px;
+      padding: 0 12px;
+    }
+
+    .toast-msg {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(163, 230, 53, 0.5);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+
+    /* SVG Character Keyframe Animations */
+    @keyframes benchIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-13px); }
+    }
+    @keyframes benchPump {
+      0%, 100% { transform: translateY(3px); }
+      50% { transform: translateY(-22px); }
+    }
+    @keyframes drunkSway {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-3.5deg); }
+      75% { transform: rotate(3.5deg); }
+    }
+    @keyframes chewAnim {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.11, 0.94); }
+    }
+    @keyframes shawarmaMove {
+      0%, 100% { transform: translate(0, 0) rotate(-7deg); }
+      50% { transform: translate(-5px, -6px) rotate(5deg); }
+    }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(20deg); }
+    }
+    @keyframes trenFlex {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes trenBomb {
+      0%, 100% { transform: translate(0, 0) scale(1.06); }
+      25% { transform: translate(-4px, 2px) scale(1.08); }
+      50% { transform: translate(4px, -2px) scale(1.09); }
+      75% { transform: translate(-3px, -2px) scale(1.07); }
+    }
+    @keyframes eyeTwitch {
+      0%, 84%, 100% { transform: scaleY(1); }
+      88%, 94% { transform: scaleY(0.25); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.86); }
+      10% { opacity: 1; transform: translateY(0) scale(1); }
+      86% { opacity: 1; transform: translateY(-3px) scale(1); }
+      100% { opacity: 0; transform: translateY(-12px) scale(0.94); }
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(16px) scale(0.7); }
+      15% { opacity: 1; transform: translateY(0) scale(1.04); }
+      85% { opacity: 1; transform: translateY(-85px) scale(1); }
+      100% { opacity: 0; transform: translateY(-125px) scale(0.85); }
+    }
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 rgba(244, 63, 94, 0); }
+      50% { box-shadow: 0 0 24px rgba(244, 63, 94, 0.45); }
+    }
+
+    .anim-barbell { animation: benchIdle 2.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-barbell-fast { animation: benchPump 0.42s ease-in-out 5; transform-box: fill-box; transform-origin: center; }
+    .anim-drunk { animation: drunkSway 1.7s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+    .anim-chew { animation: chewAnim 0.52s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-shawarma { animation: shawarmaMove 0.85s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-tail { animation: tailWag 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: right bottom; }
+    .anim-tren-idle { animation: trenFlex 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+    .anim-tren-rage { animation: trenBomb 0.32s linear infinite; transform-box: fill-box; transform-origin: bottom center; }
+    .anim-twitch { animation: eyeTwitch 2.6s infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-fan-idle { animation: spinSlow 4.8s linear infinite; transform-origin: 450px 44px; }
+    .anim-fan-turbo { animation: spinSlow 0.32s linear infinite; transform-origin: 450px 44px; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .slots-grid {
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 8px; }
+      .brand-sub, .mac-dots, .hide-xs { display: none; }
+      .speech-bubble { max-width: 165px; font-size: 10.5px; padding: 5px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Non-blocking Floating Overlays -->
+  <div id="reactionsOverlay" class="no-pointer"></div>
+  <div id="toastContainer" class="no-pointer"></div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="appShell">
+
+    <!-- HEADER: Title, Mode Switcher, Sound & Widget Guide -->
+    <header class="glass-panel top-header">
+      <div class="brand-wrap">
+        <div class="mac-dots">
+          <span class="mac-dot" style="background:#f43f5e"></span>
+          <span class="mac-dot" style="background:#fbbf24"></span>
+          <span class="mac-dot" style="background:#a3e635"></span>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="brand-title">КАЧАЛКА-ГОЧИ</span>
+            <span id="badgeLevel" class="badge-lvl mono">LVL 1</span>
+          </div>
+          <div class="brand-sub">Шаурмяу, Жим 40° и Тренболон • Кооп-виджет на 4-х</div>
+        </div>
+      </div>
+
+      <!-- Instant View Mode Switcher -->
+      <div class="mode-switcher">
+        <button type="button" data-action="set-mode" data-mode="full" id="modeBtnFull" class="mode-btn active">
+          <span>🖥️</span><span class="hide-xs">Полный зал</span>
+        </button>
+        <button type="button" data-action="set-mode" data-mode="mac" id="modeBtnMac" class="mode-btn">
+          <span>💻</span><span class="hide-xs">Mac Виджет</span>
+        </button>
+        <button type="button" data-action="set-mode" data-mode="mobile" id="modeBtnMobile" class="mode-btn">
+          <span>📱</span><span class="hide-xs">Телефон</span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" data-action="open-modal" data-modal="shopModal" class="btn btn-amber" title="Магазин прокачки зала">
+          <span>🏆</span><span id="xpHeaderBtn" class="mono">50 XP</span>
+        </button>
+        <button type="button" data-action="open-modal" data-modal="guideModal" class="btn" title="Как закрепить виджетом">
+          <span>📲</span><span class="hide-xs">Виджет</span>
+        </button>
+        <button type="button" data-action="toggle-sound" id="btnSoundToggle" class="btn btn-lime" title="Вкл/Выкл звук">
+          <span id="soundIcon">🔊</span><span class="hide-xs">Звук</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MULTIPLAYER 4-SLOTS & BOTS BAR -->
+    <section id="onlineSection" class="glass-panel online-bar">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+        <div class="room-pill">
+          <span id="netDot" class="status-dot"></span>
+          <span style="color:var(--text-muted);font-weight:700;">Комната:</span>
+          <span id="roomCodeLabel" class="mono" style="color:var(--lime);font-weight:900;">GYM-777</span>
+          <button type="button" data-action="copy-room" class="btn" style="padding:3px 7px;font-size:11px;" title="Скопировать код">📋</button>
+        </div>
+
+        <button type="button" data-action="open-modal" data-modal="roomModal" class="btn btn-purple">
+          <span>👥</span><span>Онлайн (4 слота)</span>
+        </button>
+
+        <button type="button" data-action="toggle-bots" id="btnBotFriends" class="btn btn-emerald" title="Запустить весёлых кентов-ботов в комнату">
+          <span>🤖</span><span id="botBtnLabel">Тест с кентами-ботами</span>
+        </button>
+      </div>
+
+      <!-- 4 Device Slots (MacBook, Windows, iPhone, Android) -->
+      <div id="slotsContainer" class="slots-grid"></div>
+
+      <!-- Shared Quick Emoji Reactions -->
+      <div class="emoji-dock">
+        <button type="button" data-action="send-emoji" data-emoji="😂" data-label="Ор выше гор!" class="emoji-btn" title="Ор выше гор!">😂</button>
+        <button type="button" data-action="send-emoji" data-emoji="💨" data-label="Ну Стасик!" class="emoji-btn" title="Ну Стасик!">💨</button>
+        <button type="button" data-action="send-emoji" data-emoji="🥙" data-label="Шаурмяу!" class="emoji-btn" title="Шаурмяу!">🥙</button>
+        <button type="button" data-action="send-emoji" data-emoji="💉" data-label="На курсе!" class="emoji-btn" title="На курсе!">💉</button>
+        <button type="button" data-action="send-emoji" data-emoji="🔥" data-label="Жми сотку!" class="emoji-btn" title="Жми сотку!">🔥</button>
+      </div>
+    </section>
+
+    <!-- EMERGENCY MEGA-SHEPTUN BANNER -->
+    <div id="emergencyBanner" class="glass-panel emergency-banner is-hidden">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:24px;">🚨</span>
+        <div>
+          <div style="font-size:13px;font-weight:900;color:#fecdd3;">МЕГА-ШЕПТУН И ЧЕСНОЧНЫЙ УГАР В ЗАЛЕ!</div>
+          <div style="font-size:11px;color:#fda4af;">Стасик дал залп! Жмите «Проветрить шептуна», пока Артур Тренболон не разнёс скамью!</div>
+        </div>
+      </div>
+      <button type="button" data-action="care" data-care="stasik_vent" class="btn btn-cyan" style="flex-shrink:0;">
+        🌀 ПРОВЕТРИТЬ!
+      </button>
+    </div>
+
+    <!-- MAIN CONTENT GRID -->
+    <div class="main-grid">
+
+      <!-- LEFT COLUMN: GYM SCENE + MAC DOCK + LIVE FEED -->
+      <div class="left-col">
+
+        <!-- Atmosphere & Shop Strip -->
+        <div class="glass-panel gym-strip">
+          <div class="air-meter-wrap">
+            <div class="meter-head">
+              <span>🌬️ Свежесть воздуха в качалке</span>
+              <span id="airValLabel" class="mono" style="color:var(--emerald)">88%</span>
+            </div>
+            <div class="progress-track">
+              <div id="airBarFill" class="progress-fill" style="width:88%;background:linear-gradient(90deg,#a3e635,#34d399);"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:7px;">
+            <button type="button" data-action="care" data-care="stasik_vent" class="btn btn-cyan">
+              <span>🌀</span><span>Проветрить зал</span>
+            </button>
+            <button type="button" data-action="open-modal" data-modal="shopModal" class="btn btn-amber">
+              <span>🛠️</span><span>Прокачка зала</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ANIMATED INTERACTIVE SVG STAGE -->
+        <div class="glass-panel stage-panel">
+          <div class="stage-viewport">
+            <!-- Green Haze Overlay (pointer-events: none) -->
+            <div id="toxicHazeOverlay" class="no-pointer"></div>
+            <!-- Comic Speech Bubbles Layer (pointer-events: none) -->
+            <div id="speechBubblesLayer" class="no-pointer"></div>
+            <!-- Particle FX Canvas (pointer-events: none) -->
+            <canvas id="fxCanvas" class="no-pointer"></canvas>
+
+            <!-- Interactive SVG Gym Scene (Clicking characters triggers direct reaction!) -->
+            <svg id="gymSvg" viewBox="0 0 920 510" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="bgWall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0d1326"/>
+                  <stop offset="100%" stop-color="#19233c"/>
+                </linearGradient>
+                <linearGradient id="bgFloor" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#050811"/>
+                </linearGradient>
+                <linearGradient id="neonGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#a3e635"/>
+                  <stop offset="50%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#f43f5e"/>
+                </linearGradient>
+                <linearGradient id="trenRed" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e11d48"/>
+                  <stop offset="100%" stop-color="#881337"/>
+                </linearGradient>
+                <linearGradient id="goldPlate" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <pattern id="leopardBriefs" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#f59e0b"/>
+                  <circle cx="5" cy="5" r="3" fill="#451a03"/>
+                  <circle cx="12" cy="11" r="2.4" fill="#78350f"/>
+                </pattern>
+                <pattern id="babushkaRug" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <rect width="24" height="24" fill="#7f1d1d"/>
+                  <polygon points="12,2 22,12 12,22 2,12" fill="#b91c1c" stroke="#fbbf24" stroke-width="1.2"/>
+                  <circle cx="12" cy="12" r="3" fill="#15803d"/>
+                </pattern>
+              </defs>
+
+              <!-- Gym Back Wall -->
+              <rect x="0" y="0" width="920" height="372" fill="url(#bgWall)"/>
+              <line x1="0" y1="92" x2="920" y2="92" stroke="#334155" stroke-width="1.5" stroke-dasharray="12 8" opacity="0.45"/>
+              <line x1="0" y1="372" x2="920" y2="372" stroke="#475569" stroke-width="4"/>
+
+              <!-- UPGRADE 4: Babushka Carpet on Wall for +Strength -->
+              <g id="svgUpgRug" opacity="0">
+                <rect x="590" y="96" width="280" height="175" rx="6" fill="url(#babushkaRug)" stroke="#fde047" stroke-width="3"/>
+                <rect x="604" y="110" width="252" height="147" fill="none" stroke="#fca5a5" stroke-width="2" stroke-dasharray="6 4"/>
+              </g>
+
+              <!-- Gym Mirror -->
+              <rect x="55" y="108" width="500" height="220" rx="14" fill="#0b1324" stroke="#38bdf8" stroke-width="2" opacity="0.82"/>
+              <path d="M90 310 L205 125 M140 310 L255 125" stroke="#ffffff" stroke-width="8" opacity="0.05" stroke-linecap="round"/>
+
+              <!-- Gym Neon Sign (Upgrades to ШАУРМЯУ GYM) -->
+              <g id="svgDefaultSign">
+                <rect x="92" y="22" width="290" height="48" rx="12" fill="#070a12" stroke="url(#neonGrad)" stroke-width="2.5"/>
+                <text id="svgSignText" x="237" y="52" text-anchor="middle" fill="url(#neonGrad)" font-size="19" font-weight="900" letter-spacing="1.2">КАЧАЛКА «ОЛИМП 40°»</text>
+              </g>
+
+              <!-- Exhaust Fan (Upgrades to Turbo-Breeze) -->
+              <g>
+                <circle id="svgFanRing" cx="450" cy="44" r="30" fill="#070a12" stroke="#64748b" stroke-width="4"/>
+                <g id="svgVentBlades" class="anim-fan-idle">
+                  <path d="M450 44 L441 19 L459 19 Z" fill="#38bdf8"/>
+                  <path d="M450 44 L475 35 L475 53 Z" fill="#38bdf8"/>
+                  <path d="M450 44 L459 69 L441 69 Z" fill="#38bdf8"/>
+                  <path d="M450 44 L425 53 L425 35 Z" fill="#38bdf8"/>
+                  <circle cx="450" cy="44" r="6" fill="#e2e8f0"/>
+                </g>
+              </g>
+
+              <!-- Gym Rules Poster -->
+              <g id="svgPoster">
+                <rect x="665" y="22" width="215" height="62" rx="10" fill="#17153b" stroke="#c084fc" stroke-width="2"/>
+                <text x="772" y="45" text-anchor="middle" fill="#fb7185" font-size="13" font-weight="900">ЗАКОН АНАБОЛИЗМА:</text>
+                <text x="772" y="66" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Гриф шаурмой не мазать!</text>
+              </g>
+
+              <!-- Floor -->
+              <rect x="0" y="372" width="920" height="138" fill="url(#bgFloor)"/>
+              <ellipse cx="195" cy="452" rx="138" ry="22" fill="#000" opacity="0.55"/>
+              <ellipse cx="465" cy="454" rx="105" ry="18" fill="#000" opacity="0.55"/>
+              <ellipse cx="745" cy="456" rx="125" ry="22" fill="#000" opacity="0.55"/>
+
+              <!-- =================================================== -->
+              <!-- CHARACTER 1: STASIK ("Алко-Атлет") - CLICKABLE!      -->
+              <!-- =================================================== -->
+              <g id="svgCharStasik" class="svg-clickable" data-action="click-char" data-char="stasik">
+                <!-- Bench -->
+                <rect x="115" y="356" width="160" height="18" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                <rect x="135" y="374" width="14" height="68" rx="3" fill="#475569"/>
+                <rect x="240" y="374" width="14" height="68" rx="3" fill="#475569"/>
+                <rect x="122" y="252" width="10" height="122" fill="#64748b"/>
+                <rect x="258" y="252" width="10" height="122" fill="#64748b"/>
+
+                <g id="svgStasikBody">
+                  <!-- Blue Tracksuit Legs with 3 White Stripes -->
+                  <path d="M140 354 L96 398 L86 436 L112 439 L125 405 L162 365 Z" fill="#1d4ed8"/>
+                  <path d="M132 363 L101 399 L94 432" stroke="#ffffff" stroke-width="2" fill="none"/>
+                  <path d="M136 366 L105 402 L98 433" stroke="#ffffff" stroke-width="2" fill="none"/>
+                  <path d="M140 369 L109 405 L102 434" stroke="#ffffff" stroke-width="1.8" fill="none"/>
+
+                  <path d="M236 354 L278 398 L288 436 L262 439 L248 405 L212 365 Z" fill="#1e40af"/>
+                  <path d="M243 363 L273 399 L280 432" stroke="#ffffff" stroke-width="2" fill="none"/>
+                  <path d="M239 366 L269 402 L276 433" stroke="#ffffff" stroke-width="2" fill="none"/>
+                  <path d="M235 369 L265 405 L272 434" stroke="#ffffff" stroke-width="1.8" fill="none"/>
+
+                  <!-- Sneakers -->
+                  <rect x="74" y="432" width="39" height="14" rx="6" fill="#e2e8f0"/>
+                  <rect x="261" y="432" width="39" height="14" rx="6" fill="#e2e8f0"/>
+
+                  <!-- White Wife-Beater Tank Top ("Майка-алкоголичка") -->
+                  <rect x="142" y="305" width="106" height="54" rx="22" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+                  <ellipse cx="195" cy="324" rx="36" ry="19" fill="#cbd5e1" opacity="0.5"/>
+
+                  <!-- Stasik Head -->
+                  <circle cx="195" cy="274" r="28" fill="#fed7aa" stroke="#fdba74" stroke-width="2"/>
+                  <circle cx="178" cy="278" r="6.5" fill="#fb7185" opacity="0.7"/>
+                  <circle cx="212" cy="278" r="6.5" fill="#fb7185" opacity="0.7"/>
+                  <!-- Headband -->
+                  <rect x="167" y="253" width="56" height="10" rx="4" fill="#2563eb"/>
+                  <rect x="167" y="256" width="56" height="3" fill="#ffffff"/>
+                  <!-- Eyes & Puffing Mouth -->
+                  <circle cx="185" cy="271" r="3.3" fill="#0f172a"/>
+                  <circle cx="205" cy="271" r="3.3" fill="#0f172a"/>
+                  <path d="M185 285 Q195 293 205 284" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+                  <!-- Secret 40° Flask -->
+                  <g transform="translate(296, 396)">
+                    <rect x="0" y="10" width="28" height="38" rx="6" fill="#15803d" stroke="#86efac" stroke-width="1.6"/>
+                    <rect x="9" y="0" width="10" height="12" rx="2" fill="#bbf7d0"/>
+                    <rect x="3" y="20" width="22" height="15" rx="2" fill="#fef08a"/>
+                    <text x="14" y="31" text-anchor="middle" fill="#14532d" font-size="8.5" font-weight="900">40°</text>
+                  </g>
+
+                  <!-- Moving Arms & Barbell -->
+                  <g id="svgBarbellGroup" class="anim-barbell">
+                    <path d="M154 318 L138 258" stroke="#fed7aa" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M236 318 L252 258" stroke="#fed7aa" stroke-width="12" stroke-linecap="round"/>
+                    <line x1="58" y1="255" x2="332" y2="255" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+                    <!-- Slippery Garlic Sauce Stain when Madzhamet's grease hits 100% -->
+                    <line id="svgSlipperyBar" x1="112" y1="255" x2="278" y2="255" stroke="#fde047" stroke-width="9" stroke-dasharray="10 6" opacity="0"/>
+                    <!-- Barbell Plates (Upgradeable to Gold 25kg!) -->
+                    <rect id="plateL1" x="72" y="218" width="15" height="74" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                    <rect id="plateL2" x="90" y="226" width="12" height="58" rx="3" fill="#2563eb"/>
+                    <rect id="plateR1" x="303" y="218" width="15" height="74" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                    <rect id="plateR2" x="288" y="226" width="12" height="58" rx="3" fill="#2563eb"/>
+                  </g>
+                </g>
+
+                <rect x="120" y="462" width="150" height="25" rx="12" fill="#0b1020" stroke="#a3e635" stroke-width="1.6"/>
+                <text x="195" y="479" text-anchor="middle" fill="#bef264" font-size="11.5" font-weight="900">💨 СТАСИК (40°)</text>
+              </g>
+
+              <!-- =================================================== -->
+              <!-- CHARACTER 2: MADZHAMET + GINGER CAT - CLICKABLE!     -->
+              <!-- =================================================== -->
+              <g id="svgCharMadzhamet" class="svg-clickable" data-action="click-char" data-char="madzhamet">
+                <!-- Ginger Cat begging for Shawarma -->
+                <g id="svgGingerCat">
+                  <path class="anim-tail" d="M358 430 Q334 398 348 380" stroke="#f97316" stroke-width="8" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="378" cy="432" rx="23" ry="15" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+                  <circle cx="395" cy="412" r="14" fill="#fb923c"/>
+                  <polygon points="384,402 388,390 396,400" fill="#ea580c"/>
+                  <polygon points="398,400 406,390 408,403" fill="#ea580c"/>
+                  <circle cx="391" cy="410" r="2.3" fill="#1e293b"/>
+                  <circle cx="400" cy="410" r="2.3" fill="#1e293b"/>
+                  <path d="M392 416 Q395 420 399 416" stroke="#7c2d12" stroke-width="2" fill="none"/>
+                </g>
+
+                <!-- Legs & Velvet Loafers ("Бархатные тяги") -->
+                <rect x="440" y="360" width="20" height="72" rx="6" fill="#1e293b"/>
+                <rect x="476" y="360" width="20" height="72" rx="6" fill="#1e293b"/>
+                <path d="M418 430 Q428 418 460 429 L460 442 L422 442 Q410 436 418 430 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
+                <path d="M476 429 Q508 418 518 430 Q526 436 514 442 L476 442 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
+
+                <!-- Stylish Puffer Vest -->
+                <rect x="422" y="258" width="92" height="108" rx="24" fill="#111827"/>
+                <path d="M427 260 L460 260 L460 364 L427 364 Q418 312 427 260 Z" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+                <path d="M476 260 L509 260 Q518 312 509 364 L476 364 Z" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+                <path d="M450 262 Q468 286 486 262" stroke="#fde047" stroke-width="3.5" fill="none"/>
+
+                <!-- Chewing Bearded Head -->
+                <g class="anim-chew">
+                  <circle cx="468" cy="224" r="31" fill="#fed7aa"/>
+                  <path d="M438 214 Q468 178 498 214 Q494 198 468 197 Q442 198 438 214 Z" fill="#1c1917"/>
+                  <path d="M439 226 Q440 258 468 260 Q496 258 497 226 L489 230 Q468 248 447 230 Z" fill="#1c1917"/>
+                  <circle cx="448" cy="230" r="10" fill="#fdba74"/>
+                  <circle cx="488" cy="230" r="10" fill="#fdba74"/>
+                  <circle cx="456" cy="217" r="3.2" fill="#0f172a"/>
+                  <circle cx="480" cy="217" r="3.2" fill="#0f172a"/>
+                  <ellipse cx="468" cy="234" rx="9" ry="6" fill="#7c2d12"/>
+                  <circle cx="476" cy="238" r="3.2" fill="#fefce8"/>
+                </g>
+
+                <!-- Giant Juicy Shawarma -->
+                <g class="anim-shawarma">
+                  <g transform="translate(470, 255) rotate(-20)">
+                    <rect x="-19" y="-22" width="40" height="74" rx="14" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+                    <line x1="-13" y1="-2" x2="15" y2="-8" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="-13" y1="12" x2="15" y2="6" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="-13" y1="26" x2="15" y2="20" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="-5" cy="-22" r="8" fill="#b91c1c"/>
+                    <circle cx="8" cy="-21" r="8" fill="#16a34a"/>
+                    <circle cx="2" cy="-25" r="7" fill="#9a3412"/>
+                    <path d="M-9 -20 Q2 -10 13 -20" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>
+                  </g>
+                  <circle id="svgMadHandL" cx="455" cy="276" r="11" fill="#fed7aa" stroke="#fde047" stroke-width="0"/>
+                  <circle id="svgMadHandR" cx="486" cy="270" r="11" fill="#fed7aa" stroke="#fde047" stroke-width="0"/>
+                </g>
+
+                <!-- Ayran Cup -->
+                <g transform="translate(528, 410)">
+                  <polygon points="0,0 22,0 19,32 3,32" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+                  <line x1="11" y1="-10" x2="15" y2="5" stroke="#f43f5e" stroke-width="3"/>
+                  <text x="11" y="20" text-anchor="middle" fill="#0284c7" font-size="6.5" font-weight="900">АЙРАН</text>
+                </g>
+
+                <rect x="386" y="462" width="164" height="25" rx="12" fill="#0b1020" stroke="#fbbf24" stroke-width="1.6"/>
+                <text x="468" y="479" text-anchor="middle" fill="#fde047" font-size="11.5" font-weight="900">🥙 МАДЖАМЕТ + КОТ</text>
+              </g>
+
+              <!-- =================================================== -->
+              <!-- CHARACTER 3: ARTUR "TRENBOLONE" - CLICKABLE!         -->
+              <!-- =================================================== -->
+              <g id="svgCharArtur" class="svg-clickable" data-action="click-char" data-char="artur">
+                <g id="svgArturWrap" class="anim-tren-idle">
+                  <!-- Glowing Comic Vitamin Syringe #1 in Hip/Glute -->
+                  <g transform="translate(802, 344) rotate(24)">
+                    <rect x="0" y="-5" width="30" height="10" rx="2" fill="#ecfccb" stroke="#a3e635" stroke-width="1.8"/>
+                    <rect x="4" y="-3.5" width="18" height="7" fill="#84cc16"/>
+                    <line x1="-11" y1="0" x2="0" y2="0" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="30" y1="0" x2="40" y2="0" stroke="#e2e8f0" stroke-width="3"/>
+                    <line x1="40" y1="-6" x2="40" y2="6" stroke="#e2e8f0" stroke-width="3"/>
+                  </g>
+
+                  <!-- Glowing Comic Vitamin Syringe #2 in Shoulder/Delt -->
+                  <g transform="translate(822, 206) rotate(-30)">
+                    <rect x="0" y="-5" width="30" height="10" rx="2" fill="#ffe4e6" stroke="#f43f5e" stroke-width="1.8"/>
+                    <rect x="4" y="-3.5" width="19" height="7" fill="#fb7185"/>
+                    <line x1="-11" y1="0" x2="0" y2="0" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="30" y1="0" x2="40" y2="0" stroke="#e2e8f0" stroke-width="3"/>
+                    <line x1="40" y1="-6" x2="40" y2="6" stroke="#e2e8f0" stroke-width="3"/>
+                  </g>
+
+                  <!-- Giant Vascular Quads -->
+                  <ellipse cx="712" cy="386" rx="27" ry="53" fill="url(#trenRed)" stroke="#4c0519" stroke-width="2"/>
+                  <ellipse cx="778" cy="386" rx="27" ry="53" fill="url(#trenRed)" stroke="#4c0519" stroke-width="2"/>
+                  <rect x="694" y="426" width="35" height="18" rx="6" fill="#111827"/>
+                  <rect x="762" y="426" width="35" height="18" rx="6" fill="#111827"/>
+
+                  <!-- Crimson V-Taper Bodybuilder Torso -->
+                  <path d="M660 216 Q745 192 830 216 L795 340 Q745 355 695 340 Z" fill="url(#trenRed)" stroke="#4c0519" stroke-width="2.5"/>
+                  <path d="M685 234 Q715 270 745 250 Q775 270 805 234" stroke="#4c0519" stroke-width="4" fill="none"/>
+                  <!-- 6-Pack Abs -->
+                  <rect x="724" y="268" width="18" height="14" rx="4" fill="#be123c" stroke="#4c0519" stroke-width="1.5"/>
+                  <rect x="748" y="268" width="18" height="14" rx="4" fill="#be123c" stroke="#4c0519" stroke-width="1.5"/>
+                  <rect x="724" y="286" width="18" height="14" rx="4" fill="#be123c" stroke="#4c0519" stroke-width="1.5"/>
+                  <rect x="748" y="286" width="18" height="14" rx="4" fill="#be123c" stroke="#4c0519" stroke-width="1.5"/>
+                  <rect x="726" y="304" width="16" height="13" rx="4" fill="#be123c" stroke="#4c0519" stroke-width="1.5"/>
+                  <rect x="748" y="304" width="16" height="13" rx="4" fill="#be123c" stroke="#4c0519" stroke-width="1.5"/>
+
+                  <!-- Veins -->
+                  <path d="M684 226 L702 242 L695 258 M796 226 L782 244 L790 260" stroke="#fda4af" stroke-width="2.2" fill="none"/>
+
+                  <!-- Leopard Posing Trunks -->
+                  <path d="M694 332 L796 332 L762 370 L728 370 Z" fill="url(#leopardBriefs)" stroke="#fde047" stroke-width="2.5"/>
+
+                  <!-- Double Biceps Flex -->
+                  <circle cx="658" cy="230" r="25" fill="url(#trenRed)"/>
+                  <circle cx="630" cy="214" r="22" fill="url(#trenRed)" stroke="#4c0519" stroke-width="2"/>
+                  <path d="M616 214 L610 176" stroke="url(#trenRed)" stroke-width="20" stroke-linecap="round"/>
+                  <circle cx="610" cy="169" r="12" fill="#e11d48"/>
+
+                  <circle cx="832" cy="230" r="25" fill="url(#trenRed)"/>
+                  <circle cx="860" cy="214" r="22" fill="url(#trenRed)" stroke="#4c0519" stroke-width="2"/>
+                  <path d="M874 214 L880 176" stroke="url(#trenRed)" stroke-width="20" stroke-linecap="round"/>
+                  <circle cx="880" cy="169" r="12" fill="#e11d48"/>
+
+                  <!-- Angry Head with Twitching Eye -->
+                  <rect x="722" y="152" width="46" height="53" rx="16" fill="#e11d48" stroke="#4c0519" stroke-width="2"/>
+                  <rect x="722" y="146" width="46" height="12" rx="5" fill="#18181b"/>
+                  <path d="M755 158 L762 165 L754 171" stroke="#fecdd3" stroke-width="2.2" fill="none"/>
+                  <line x1="728" y1="169" x2="742" y2="175" stroke="#090d16" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="762" y1="169" x2="748" y2="175" stroke="#090d16" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="735" cy="178" r="3.6" fill="#fef08a"/>
+                  <g class="anim-twitch">
+                    <circle cx="755" cy="178" r="4" fill="#fef08a"/>
+                  </g>
+                  <rect x="732" y="188" width="26" height="11" rx="4" fill="#ffffff" stroke="#4c0519" stroke-width="2"/>
+                  <line x1="732" y1="193.5" x2="758" y2="193.5" stroke="#4c0519" stroke-width="1.5"/>
+                </g>
+
+                <rect x="660" y="462" width="170" height="25" rx="12" fill="#0b1020" stroke="#f43f5e" stroke-width="1.6"/>
+                <text x="745" y="479" text-anchor="middle" fill="#fda4af" font-size="11.5" font-weight="900">💉 АРТУР «ТРЕНБОЛОН»</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- MAC WIDGET QUICK DOCK (Shown in Mac Mode) -->
+          <div id="macQuickDock" class="mac-dock is-hidden">
+            <div class="mac-dock-group">
+              <div class="mac-dock-title" style="color:var(--lime)">💨 Стасик</div>
+              <div class="mac-dock-btns">
+                <button type="button" data-action="care" data-care="stasik_lift" class="btn btn-lime" title="Жми сотку!">🏋️</button>
+                <button type="button" data-action="care" data-care="stasik_drink" class="btn btn-amber" title="Плеснуть 50г">🥃</button>
+                <button type="button" data-action="care" data-care="stasik_vent" class="btn btn-emerald" title="Проветрить шептуна">🌀</button>
+              </div>
+            </div>
+            <div class="mac-dock-group">
+              <div class="mac-dock-title" style="color:var(--amber)">🥙 Маджамет</div>
+              <div class="mac-dock-btns">
+                <button type="button" data-action="care" data-care="mad_eat" class="btn btn-amber" title="Дать Шаурмяу">🥙</button>
+                <button type="button" data-action="care" data-care="mad_wipe" class="btn" title="Вытереть руки и айран">🧻</button>
+                <button type="button" data-action="care" data-care="mad_cat" class="btn btn-lime" title="Угостить кота мясом">🐱</button>
+              </div>
+            </div>
+            <div class="mac-dock-group">
+              <div class="mac-dock-title" style="color:var(--rose)">💉 Артур</div>
+              <div class="mac-dock-btns">
+                <button type="button" data-action="care" data-care="artur_calm" class="btn btn-emerald" title="Протеин и валерьянка">🥤</button>
+                <button type="button" data-action="care" data-care="artur_pump" class="btn btn-rose" title="Витаминный памп">💉</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE MULTIPLAYER FEED -->
+        <div id="liveFeedPanel" class="glass-panel feed-panel">
+          <div class="feed-head">
+            <span>📡 Живая лента качалки (Нажми на перса или кнопку!)</span>
+            <span id="netStatusText" style="color:var(--emerald)">Готов к жиму</span>
+          </div>
+          <div id="logList" class="log-list"></div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: CHARACTER TAMAGOTCHI CARDS -->
+      <div id="rightCardsCol" class="right-col">
+
+        <!-- Mobile Mode Character Switcher Tabs -->
+        <div id="mobileCharTabs" class="glass-panel mobile-tabs is-hidden">
+          <button type="button" data-action="switch-tab" data-tab="stasik" id="tabBtnStasik" class="tab-btn active-stasik">💨 Стасик</button>
+          <button type="button" data-action="switch-tab" data-tab="madzhamet" id="tabBtnMadzhamet" class="tab-btn">🥙 Маджамет</button>
+          <button type="button" data-action="switch-tab" data-tab="artur" id="tabBtnArtur" class="tab-btn">💉 Артур</button>
+        </div>
+
+        <!-- CARD 1: STASIK -->
+        <div id="cardStasik" class="char-card card-stasik">
+          <div class="card-head">
+            <div>
+              <div class="card-title" style="color:var(--lime)">💨 Стасик «Алко-Атлет»</div>
+              <div class="card-desc">Пыхтит в синих трениках, принимает 40° и даёт шептуна</div>
+            </div>
+            <span id="tagStasik" class="mood-tag" style="color:var(--lime)">Бодрячком</span>
+          </div>
+
+          <div class="stats-list">
+            <div>
+              <div class="meter-head"><span>🏋️ Сила жима</span><span id="valStasikStrength" class="mono" style="color:var(--lime)">74%</span></div>
+              <div class="progress-track"><div id="barStasikStrength" class="progress-fill" style="width:74%;background:var(--lime)"></div></div>
+            </div>
+            <div>
+              <div class="meter-head"><span>🥃 Кураж (алко-тонус)</span><span id="valStasikCourage" class="mono" style="color:var(--amber)">48%</span></div>
+              <div class="progress-track"><div id="barStasikCourage" class="progress-fill" style="width:48%;background:var(--amber)"></div></div>
+            </div>
+            <div>
+              <div class="meter-head"><span>🟢 Газы (100% = МЕГА-ШЕПТУН)</span><span id="valStasikGas" class="mono" style="color:var(--emerald)">34%</span></div>
+              <div class="progress-track"><div id="barStasikGas" class="progress-fill" style="width:34%;background:var(--emerald)"></div></div>
+            </div>
+          </div>
+
+          <div class="care-grid-3">
+            <button type="button" data-action="care" data-care="stasik_lift" class="btn btn-care btn-lime">
+              <span class="ico">🏋️</span><span>Жми сотку!</span>
+            </button>
+            <button type="button" data-action="care" data-care="stasik_drink" class="btn btn-care btn-amber">
+              <span class="ico">🥃</span><span>Плеснуть 50г</span>
+            </button>
+            <button type="button" data-action="care" data-care="stasik_vent" class="btn btn-care btn-emerald">
+              <span class="ico">🌀</span><span>Проветрить шептуна</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CARD 2: MADZHAMET -->
+        <div id="cardMadzhamet" class="char-card card-madzhamet">
+          <div class="card-head">
+            <div>
+              <div class="card-title" style="color:var(--amber)">🥙 Маджамет «Шаурмяу-Чаурмяу»</div>
+              <div class="card-desc">Конкретно кушает в бархатных тягах рядом с рыжим котом</div>
+            </div>
+            <span id="tagMadzhamet" class="mood-tag" style="color:var(--amber)">Кайфует</span>
+          </div>
+
+          <div class="stats-list">
+            <div>
+              <div class="meter-head"><span>🌯 Сытость / Кайф</span><span id="valMadFull" class="mono" style="color:var(--amber)">70%</span></div>
+              <div class="progress-track"><div id="barMadFull" class="progress-fill" style="width:70%;background:var(--amber)"></div></div>
+            </div>
+            <div>
+              <div class="meter-head"><span>🖐️ Жирность рук (100% = скользкий гриф!)</span><span id="valMadGrease" class="mono" style="color:#fb923c">28%</span></div>
+              <div class="progress-track"><div id="barMadGrease" class="progress-fill" style="width:28%;background:#f97316"></div></div>
+            </div>
+            <div>
+              <div class="meter-head"><span>🐱 Счастье рыжего кота</span><span id="valMadCat" class="mono" style="color:#fde047">76%</span></div>
+              <div class="progress-track"><div id="barMadCat" class="progress-fill" style="width:76%;background:#fde047"></div></div>
+            </div>
+          </div>
+
+          <div class="care-grid-3">
+            <button type="button" data-action="care" data-care="mad_eat" class="btn btn-care btn-amber">
+              <span class="ico">🥙</span><span>Дать Шаурмяу</span>
+            </button>
+            <button type="button" data-action="care" data-care="mad_wipe" class="btn btn-care">
+              <span class="ico">🧻</span><span>Вытереть руки и айран</span>
+            </button>
+            <button type="button" data-action="care" data-care="mad_cat" class="btn btn-care btn-lime">
+              <span class="ico">🐱</span><span>Угостить кота мясом</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CARD 3: ARTUR TRENBOLONE -->
+        <div id="cardArtur" class="char-card card-artur">
+          <div class="card-head">
+            <div>
+              <div class="card-title" style="color:var(--rose)">💉 Артур «Тренболон»</div>
+              <div class="card-desc">Багровый качок в трусах и шприцах, бомбит на пацанов</div>
+            </div>
+            <span id="tagArtur" class="mood-tag" style="color:var(--rose)">На курсе</span>
+          </div>
+
+          <div class="stats-list">
+            <div>
+              <div class="meter-head"><span>💉 Тестостерон / Памп</span><span id="valArturPump" class="mono" style="color:var(--rose)">82%</span></div>
+              <div class="progress-track"><div id="barArturPump" class="progress-fill" style="width:82%;background:var(--rose)"></div></div>
+            </div>
+            <div>
+              <div class="meter-head"><span>🤬 Уровень ярости (бомбёж)</span><span id="valArturRage" class="mono" style="color:#fb7185">30%</span></div>
+              <div class="progress-track"><div id="barArturRage" class="progress-fill" style="width:30%;background:linear-gradient(90deg,#f97316,#e11d48)"></div></div>
+            </div>
+          </div>
+
+          <div class="care-grid-2">
+            <button type="button" data-action="care" data-care="artur_calm" class="btn btn-care btn-emerald">
+              <span class="ico">🥤</span><span>Протеин и валерьянка</span>
+            </button>
+            <button type="button" data-action="care" data-care="artur_pump" class="btn btn-care btn-rose">
+              <span class="ico">💉</span><span>Витаминный памп / Бицуха</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: 4-PLAYER ONLINE ROOM                             -->
+  <!-- ========================================================= -->
+  <div id="roomModal" class="modal-backdrop is-hidden">
+    <div class="glass-panel modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:16px;font-weight:900;">👥 Онлайн-комната на 4-х (Mac, Win, iPhone, Android)</h3>
+        <button type="button" data-action="close-modal" data-modal="roomModal" class="close-circle">✕</button>
+      </div>
+
+      <p style="font-size:12px;color:#cbd5e1;">
+        Впишите свой ник и одинаковый <b>Код комнаты</b> на всех устройствах (MacBook, Windows, iPhone, Android), чтобы ухаживать за качалкой синхронно!
+      </p>
+
+      <div>
+        <label class="field-label">Ваше погоняло в зале:</label>
+        <input id="inpPlayerName" class="text-input" type="text" maxlength="16" placeholder="Например: Спортик" />
+      </div>
+
+      <div>
+        <label class="field-label">Код общей комнаты:</label>
+        <div style="display:flex;gap:8px;">
+          <input id="inpRoomCode" class="text-input mono" type="text" maxlength="14" placeholder="GYM-777" style="text-transform:uppercase;color:var(--lime);font-weight:800;" />
+          <button type="button" data-action="random-room" class="btn btn-amber">🎲 Новый</button>
+        </div>
+      </div>
+
+      <div style="background:rgba(8,12,22,0.8);padding:10px;border-radius:11px;font-size:11px;color:var(--text-muted);">
+        <div>Устройство: <b id="lblMyDevice" style="color:var(--lime)">...</b></div>
+        <div style="margin-top:3px;">Канал связи: <b id="lblTransportInfo" style="color:#38bdf8">Мульти-синхронизация активна</b></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" data-action="close-modal" data-modal="roomModal" class="btn">Отмена</button>
+        <button type="button" data-action="save-room" class="btn btn-cyan">🚀 Войти в качалку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: BROTHERHOOD SHOP (UPGRADES)                      -->
+  <!-- ========================================================= -->
+  <div id="shopModal" class="modal-backdrop is-hidden">
+    <div class="glass-panel modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:16px;font-weight:900;color:var(--amber);">🏆 Прокачка зала за очки Братства</h3>
+        <button type="button" data-action="close-modal" data-modal="shopModal" class="close-circle">✕</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;background:rgba(8,12,22,0.85);padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:800;">
+        <span>Общак Братства (XP):</span>
+        <span id="modalXpVal" class="mono" style="color:var(--amber)">50 XP</span>
+      </div>
+
+      <div class="upgrade-item">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#38bdf8;">🌀 Вытяжка «Турбо-Бриз»</div>
+          <div style="font-size:11px;color:var(--text-muted);">В 2 раза быстрее сдувает шептунов Стасика и чесночный дух</div>
+        </div>
+        <button type="button" data-action="buy-upgrade" data-upg="turboVent" data-cost="90" id="upgBtn_turboVent" class="btn btn-cyan">90 XP</button>
+      </div>
+
+      <div class="upgrade-item">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:var(--amber);">🪙 Золотые блины 25кг</div>
+          <div style="font-size:11px;color:var(--text-muted);">Штанга Стасика сияет золотом и даёт +30% к силе жима</div>
+        </div>
+        <button type="button" data-action="buy-upgrade" data-upg="goldPlates" data-cost="140" id="upgBtn_goldPlates" class="btn btn-amber">140 XP</button>
+      </div>
+
+      <div class="upgrade-item">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#f472b6;">🪧 Неоновая вывеска «ШАУРМЯУ GYM»</div>
+          <div style="font-size:11px;color:var(--text-muted);">Маджамет и рыжий кот получают двойной кайф от шаурмы</div>
+        </div>
+        <button type="button" data-action="buy-upgrade" data-upg="neonSign" data-cost="180" id="upgBtn_neonSign" class="btn btn-purple">180 XP</button>
+      </div>
+
+      <div class="upgrade-item">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#f87171;">🧶 Бабушкин ковёр на стену для силы</div>
+          <div style="font-size:11px;color:var(--text-muted);">Ламповый уют успокаивает бомбёж Артура Тренболона</div>
+        </div>
+        <button type="button" data-action="buy-upgrade" data-upg="wallRug" data-cost="220" id="upgBtn_wallRug" class="btn btn-rose">220 XP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: WIDGET INSTALLATION GUIDE                        -->
+  <!-- ========================================================= -->
+  <div id="guideModal" class="modal-backdrop is-hidden">
+    <div class="glass-panel modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:16px;font-weight:900;color:var(--lime);">📲 Установка виджетом на все 4 платформы</h3>
+        <button type="button" data-action="close-modal" data-modal="guideModal" class="close-circle">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:12px;color:#e2e8f0;">
+        <div style="background:rgba(9,13,24,0.85);padding:10px 12px;border-radius:12px;">
+          <b style="color:#a5b4fc;">💻 MacBook (Safari → Dock / Sonoma):</b><br/>
+          Откройте ссылку в Safari → меню <b>Файл → Добавить в Dock</b>. Нажмите в шапке игры <b>«💻 Mac Виджет»</b> — получится компактный стеклянный квадрат!
+        </div>
+        <div style="background:rgba(9,13,24,0.85);padding:10px 12px;border-radius:12px;">
+          <b style="color:#38bdf8;">🖥️ Windows 10 / 11 (Chrome / Edge):</b><br/>
+          Меню браузера (⋮) → <b>Установить страницу как приложение</b>. Для закрепления поверх всех окон нажмите <b>Win + Ctrl + T</b> (в Microsoft PowerToys).
+        </div>
+        <div style="background:rgba(9,13,24,0.85);padding:10px 12px;border-radius:12px;">
+          <b style="color:#f472b6;">📱 iPhone (iOS Safari):</b><br/>
+          Нажмите <b>«Поделиться»</b> внизу Safari → <b>«На экран „Домой“»</b>. Запускается на весь экран без рамок!
+        </div>
+        <div style="background:rgba(9,13,24,0.85);padding:10px 12px;border-radius:12px;">
+          <b style="color:#34d399;">🤖 Android (Chrome):</b><br/>
+          Нажмите (⋮) → <b>«Добавить на гл. экран / Установить приложение»</b>, либо добавьте через приложение <i>WebsiteWidget</i> прямо на рабочий стол.
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" data-action="close-modal" data-modal="guideModal" class="btn btn-lime">Понял, жмём сотку!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CORE ENGINE: STANDARD NON-MODULE SCRIPT (100% FAIL-SAFE!) -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      // 1. Safe Storage Wrapper (Never throws SecurityError in sandboxed iframes)
+      var memStore = {};
+      function safeGet(key, fallback) {
+        try {
+          var v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : fallback;
+        }
+      }
+      function safeSet(key, val) {
+        memStore[key] = String(val);
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (e) {}
+      }
+
+      // 2. Device Detection & Local Player Identity
+      function detectPlatform() {
+        var ua = navigator.userAgent || "";
+        if (/iPhone|iPad|iPod/i.test(ua)) return { icon: "📱", label: "iPhone" };
+        if (/Android/i.test(ua)) return { icon: "🤖", label: "Android" };
+        if (/Macintosh|Mac OS X/i.test(ua)) return { icon: "💻", label: "MacBook" };
+        if (/Windows/i.test(ua)) return { icon: "🖥️", label: "Windows" };
+        return { icon: "🕹️", label: "Браузер" };
+      }
+
+      function makeId() {
+        return "id-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+      }
+
+      var myDevice = detectPlatform();
+      var myUid = safeGet("kg_uid", "");
+      if (!myUid) {
+        myUid = makeId();
+        safeSet("kg_uid", myUid);
+      }
+
+      var defaultNicks = ["Братишка", "Кефтеме", "Спортик", "Батя", "Атлет", "Мастер"];
+      var myName = safeGet("kg_name", defaultNicks[Math.floor(Math.random() * defaultNicks.length)] + "-" + Math.floor(10 + Math.random() * 89));
+      var roomCode = safeGet("kg_room", "GYM-777");
+      var soundOn = true;
+      var viewMode = window.innerWidth < 640 ? "mobile" : "full";
+      var mobileTab = "stasik";
+      var botsActive = false;
+      var botTimer = null;
+
+      // 3. Web Audio API Synthesizer (Safe try/catch, zero external files)
+      var audioCtx = null;
+      function getAudio() {
+        if (!soundOn) return null;
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playSfx(kind) {
+        var ctx = getAudio();
+        if (!ctx) return;
+        try {
+          var now = ctx.currentTime;
+          if (kind === "fart" || kind === "megafart") {
+            var dur = kind === "megafart" ? 0.85 : 0.4;
+            var osc = ctx.createOscillator();
+            var lfo = ctx.createOscillator();
+            var lfoGain = ctx.createGain();
+            var g = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(kind === "megafart" ? 112 : 148, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + dur);
+            lfo.frequency.setValueAtTime(28, now);
+            lfoGain.gain.setValueAtTime(36, now);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+            g.gain.setValueAtTime(0.26, now);
+            g.gain.exponentialRampToValueAtTime(0.008, now + dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            lfo.start(now);
+            osc.stop(now + dur);
+            lfo.stop(now + dur);
+          } else if (kind === "iron") {
+            [740, 1120, 1520].forEach(function (f) {
+              var o = ctx.createOscillator();
+              var g2 = ctx.createGain();
+              o.type = "triangle";
+              o.frequency.setValueAtTime(f, now);
+              g2.gain.setValueAtTime(0.14, now);
+              g2.gain.exponentialRampToValueAtTime(0.004, now + 0.34);
+              o.connect(g2);
+              g2.connect(ctx.destination);
+              o.start(now);
+              o.stop(now + 0.35);
+            });
+          } else if (kind === "glug") {
+            [0, 0.12, 0.24].forEach(function (off, i) {
+              var o = ctx.createOscillator();
+              var g3 = ctx.createGain();
+              o.type = "sine";
+              o.frequency.setValueAtTime(250 + i * 50, now + off);
+              o.frequency.exponentialRampToValueAtTime(510 + i * 55, now + off + 0.09);
+              g3.gain.setValueAtTime(0.22, now + off);
+              g3.gain.exponentialRampToValueAtTime(0.008, now + off + 0.1);
+              o.connect(g3);
+              g3.connect(ctx.destination);
+              o.start(now + off);
+              o.stop(now + off + 0.11);
+            });
+          } else if (kind === "crunch") {
+            [0, 0.13].forEach(function (off) {
+              var len = Math.floor(ctx.sampleRate * 0.085);
+              var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+              var ch = buf.getChannelData(0);
+              for (var k = 0; k < len; k++) {
+                ch[k] = (Math.random() * 2 - 1) * Math.exp(-k / (len * 0.45));
+              }
+              var src = ctx.createBufferSource();
+              src.buffer = buf;
+              var flt = ctx.createBiquadFilter();
+              flt.type = "bandpass";
+              flt.frequency.value = 1150;
+              var g4 = ctx.createGain();
+              g4.gain.value = 0.3;
+              src.connect(flt);
+              flt.connect(g4);
+              g4.connect(ctx.destination);
+              src.start(now + off);
+            });
+          } else if (kind === "meow") {
+            var om = ctx.createOscillator();
+            var gm = ctx.createGain();
+            om.type = "triangle";
+            om.frequency.setValueAtTime(520, now);
+            om.frequency.linearRampToValueAtTime(860, now + 0.14);
+            om.frequency.exponentialRampToValueAtTime(430, now + 0.38);
+            gm.gain.setValueAtTime(0.2, now);
+            gm.gain.exponentialRampToValueAtTime(0.008, now + 0.4);
+            om.connect(gm);
+            gm.connect(ctx.destination);
+            om.start(now);
+            om.stop(now + 0.41);
+          } else if (kind === "grumble") {
+            var og = ctx.createOscillator();
+            var gg = ctx.createGain();
+            og.type = "sawtooth";
+            og.frequency.setValueAtTime(125, now);
+            og.frequency.linearRampToValueAtTime(68, now + 0.42);
+            gg.gain.setValueAtTime(0.22, now);
+            gg.gain.exponentialRampToValueAtTime(0.008, now + 0.44);
+            og.connect(gg);
+            gg.connect(ctx.destination);
+            og.start(now);
+            og.stop(now + 0.45);
+          } else if (kind === "wind") {
+            var wlen = Math.floor(ctx.sampleRate * 0.48);
+            var wbuf = ctx.createBuffer(1, wlen, ctx.sampleRate);
+            var wch = wbuf.getChannelData(0);
+            for (var j = 0; j < wlen; j++) wch[j] = (Math.random() * 2 - 1) * 0.26;
+            var wsrc = ctx.createBufferSource();
+            wsrc.buffer = wbuf;
+            var wflt = ctx.createBiquadFilter();
+            wflt.type = "lowpass";
+            wflt.frequency.setValueAtTime(350, now);
+            wflt.frequency.linearRampToValueAtTime(1400, now + 0.22);
+            wflt.frequency.linearRampToValueAtTime(380, now + 0.48);
+            var wg = ctx.createGain();
+            wg.gain.setValueAtTime(0.24, now);
+            wg.gain.exponentialRampToValueAtTime(0.008, now + 0.48);
+            wsrc.connect(wflt);
+            wflt.connect(wg);
+            wg.connect(ctx.destination);
+            wsrc.start(now);
+          } else {
+            var oc = ctx.createOscillator();
+            var gc = ctx.createGain();
+            oc.type = "square";
+            oc.frequency.setValueAtTime(540, now);
+            oc.frequency.setValueAtTime(720, now + 0.07);
+            gc.gain.setValueAtTime(0.1, now);
+            gc.gain.exponentialRampToValueAtTime(0.008, now + 0.18);
+            oc.connect(gc);
+            gc.connect(ctx.destination);
+            oc.start(now);
+            oc.stop(now + 0.19);
+          }
+        } catch (e) {}
+      }
+
+      function buzzHaptic(ms) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(ms || 22);
+        } catch (e) {}
+      }
+
+      // 4. Particle FX Canvas (Puffs, Crumbs, Hearts, Sparks)
+      var canvas = document.getElementById("fxCanvas");
+      var ctx2d = canvas ? canvas.getContext("2d") : null;
+      var particles = [];
+
+      function resizeFxCanvas() {
+        if (!canvas || !canvas.parentElement) return;
+        var r = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(300, Math.floor(r.width));
+        canvas.height = Math.max(180, Math.floor(r.height));
+      }
+      window.addEventListener("resize", resizeFxCanvas);
+
+      function emitFx(type, count) {
+        if (!canvas) return;
+        var w = canvas.width;
+        var h = canvas.height;
+        var n = count || 14;
+        for (var i = 0; i < n; i++) {
+          if (type === "fart") {
+            particles.push({
+              x: w * 0.21 + (Math.random() - 0.5) * 34,
+              y: h * 0.72 + (Math.random() - 0.5) * 20,
+              vx: (Math.random() - 0.35) * 2.1,
+              vy: -0.9 - Math.random() * 1.7,
+              r: 8 + Math.random() * 15,
+              a: 0.78,
+              color: Math.random() > 0.4 ? "#84cc16" : "#4ade80",
+              grow: 0.22
+            });
+          } else if (type === "crumbs") {
+            var garlic = Math.random() > 0.55;
+            particles.push({
+              x: w * 0.51 + (Math.random() - 0.5) * 28,
+              y: h * 0.52 + (Math.random() - 0.5) * 16,
+              vx: (Math.random() - 0.5) * 2.8,
+              vy: 1.1 + Math.random() * 2.3,
+              r: garlic ? 4.5 : 3.6,
+              a: 0.95,
+              color: garlic ? "#fefce8" : "#f59e0b",
+              grow: 0
+            });
+          } else if (type === "cat") {
+            particles.push({
+              x: w * 0.42 + (Math.random() - 0.5) * 24,
+              y: h * 0.78 + (Math.random() - 0.5) * 14,
+              vx: (Math.random() - 0.5) * 1.8,
+              vy: -1.3 - Math.random() * 1.5,
+              r: 4 + Math.random() * 4,
+              a: 0.92,
+              color: "#fb923c",
+              grow: 0.04
+            });
+          } else if (type === "tren") {
+            particles.push({
+              x: w * 0.81 + (Math.random() - 0.5) * 52,
+              y: h * 0.48 + (Math.random() - 0.5) * 46,
+              vx: (Math.random() - 0.5) * 2.6,
+              vy: -1.4 - Math.random() * 1.9,
+              r: 4 + Math.random() * 5,
+              a: 0.94,
+              color: Math.random() > 0.5 ? "#fb7185" : "#fde047",
+              grow: 0.03
+            });
+          } else if (type === "breeze") {
+            particles.push({
+              x: Math.random() * w,
+              y: h * (0.3 + Math.random() * 0.5),
+              vx: (w * 0.5 - Math.random() * w) * 0.015,
+              vy: -2.2 - Math.random() * 2.0,
+              r: 5 + Math.random() * 8,
+              a: 0.65,
+              color: "#38bdf8",
+              grow: 0.14
+            });
+          }
+        }
+      }
+
+      function tickParticles() {
+        if (ctx2d && canvas) {
+          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = particles.length - 1; i >= 0; i--) {
+            var p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.r += p.grow;
+            p.a -= 0.016;
+            if (p.a <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            ctx2d.save();
+            ctx2d.globalAlpha = Math.max(0, p.a);
+            ctx2d.fillStyle = p.color;
+            ctx2d.beginPath();
+            ctx2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.restore();
+          }
+        }
+        window.requestAnimationFrame(tickParticles);
+      }
+
+      // 5. Speech Bubbles, Floating Reactions & Toasts
+      var QUOTES = {
+        stasik_lift: [
+          "Раз-два! Сотка летит, главное — клапан удержать!",
+          "Маджамет, подстрахуй, только без чесночного соуса!",
+          "В синих трениках сразу +15 кг к жиму лёжа!"
+        ],
+        stasik_drink: [
+          "Чисто 50 грамм изотоника 40° для связок!",
+          "Ухх, пошла тепленькая! Щас рекорды пойдут!",
+          "Без куража штанга ржавеет, пацаны!"
+        ],
+        stasik_fart: [
+          "Ой, пацаны, это магнезия зашипела, отвечаю!",
+          "Фух, стравил шептуна — сразу дышать легче!"
+        ],
+        mad_eat: [
+          "Брат, двойной шаурмяу-чаурмяу — чистая масса!",
+          "Чесночный соус капает прямо в душу, кефтеме!",
+          "Бархатные тяги блестят, шаурма хрустит!"
+        ],
+        mad_cat: [
+          "На, рыжий тигр, кушай сочную курочку! Мяу-шаурмяу!",
+          "Котяра тоже на массе сидит, наш человек!"
+        ],
+        artur_rage: [
+          "Вы мне анаболическое окно чесноком и пердежом закрыли!",
+          "Кортизол зашкаливает! Откройте форточку немедленно!",
+          "Кто опять гриф лавашом и соусом намазал?!",
+          "Стасик, ещё один шептун — и ты делаешь кардио до утра!"
+        ],
+        artur_pump: [
+          "Видал секуху на бицухе?! Чистый трен и дисциплина!",
+          "Леопардовые плавки дают +25% к тестостерону!"
+        ],
+        artur_calm: [
+          "Ладно-ладно, изолят с валерьянкой зашёл, отпустило...",
+          "Фух, кортизол упал, продолжаем позирование!"
+        ]
+      };
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function showBubble(charKey, text) {
+        var layer = document.getElementById("speechBubblesLayer");
+        if (!layer) return;
+        var prev = layer.querySelector('[data-bchar="' + charKey + '"]');
+        if (prev) prev.remove();
+
+        var div = document.createElement("div");
+        div.dataset.bchar = charKey;
+        div.className = "speech-bubble no-pointer " + charKey;
+        div.textContent = text;
+        layer.appendChild(div);
+        setTimeout(function () {
+          if (div.parentNode) div.remove();
+        }, 4050);
+      }
+
+      function showToast(text) {
+        var wrap = document.getElementById("toastContainer");
+        if (!wrap) return;
+        var el = document.createElement("div");
+        el.className = "toast-msg no-pointer";
+        el.textContent = text;
+        wrap.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.remove();
+        }, 2600);
+      }
+
+      function spawnFloatingEmoji(emoji, label, sender) {
+        var over = document.getElementById("reactionsOverlay");
+        if (!over) return;
+        var item = document.createElement("div");
+        item.className = "fly-reaction no-pointer";
+        item.style.left = (14 + Math.random() * 68) + "%";
+        item.innerHTML =
+          '<span style="font-size:24px">' + emoji + '</span>' +
+          '<div><div style="font-size:12px;font-weight:900;color:#fff">' + escapeText(label) + '</div>' +
+          '<div style="font-size:10px;color:#bef264;font-weight:700">' + escapeText(sender) + '</div></div>';
+        over.appendChild(item);
+        playSfx("chirp");
+        setTimeout(function () {
+          if (item.parentNode) item.remove();
+        }, 3000);
+      }
+
+      function escapeText(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // 6. Game State & Deterministic Simulation
+      function createFreshState() {
+        var now = Date.now();
+        var st = {
+          stasik: { strength: 74, courage: 48, gas: 34 },
+          madzhamet: { fullness: 70, grease: 28, catHappy: 76 },
+          artur: { pump: 82, rage: 30 },
+          gym: {
+            air: 88,
+            xp: 60,
+            level: 1,
+            slipperyBar: false,
+            megaSheptun: false,
+            upgrades: { turboVent: false, goldPlates: false, neonSign: false, wallRug: false }
+          },
+          players: {},
+          logs: [
+            { id: "boot-1", text: "🏋️ Качалка открыта! Нажимай кнопки ухода или кликай прямо по персонажам!", ts: now }
+          ],
+          lastEvent: null,
+          lastEmoji: null,
+          updatedAt: now
+        };
+        st.players[myUid] = {
+          uid: myUid,
+          name: myName,
+          icon: myDevice.icon,
+          device: myDevice.label,
+          lastSeen: now
+        };
+        return st;
+      }
+
+      var state = createFreshState();
+      var seenEventId = null;
+      var seenEmojiId = null;
+
+      function clamp(n) {
+        return Math.max(0, Math.min(100, Math.round(n)));
+      }
+
+      function applyTimeDecay(srcState, nowMs) {
+        var s = JSON.parse(JSON.stringify(srcState));
+        var dt = Math.max(0, Math.min(90, (nowMs - (s.updatedAt || nowMs)) / 1000));
+        if (dt < 0.4) return s;
+
+        var upg = (s.gym && s.gym.upgrades) || {};
+
+        s.stasik.strength = clamp(s.stasik.strength - dt * 0.38);
+        s.stasik.courage = clamp(s.stasik.courage - dt * 0.30);
+        s.stasik.gas = clamp(s.stasik.gas + dt * 0.52);
+
+        s.madzhamet.fullness = clamp(s.madzhamet.fullness - dt * 0.52);
+        s.madzhamet.catHappy = clamp(s.madzhamet.catHappy - dt * 0.40);
+
+        s.artur.pump = clamp(s.artur.pump - dt * 0.36);
+
+        var airLoss = (s.stasik.gas > 65 ? 0.44 : 0.14) + (s.madzhamet.fullness > 60 ? 0.16 : 0.06);
+        if (upg.turboVent) airLoss *= 0.5;
+        s.gym.air = clamp(s.gym.air - dt * airLoss);
+
+        var rageGain = (s.gym.air < 45 ? 0.55 : 0.14) + (s.gym.slipperyBar ? 0.48 : 0);
+        if (upg.wallRug) rageGain *= 0.55;
+        s.artur.rage = clamp(s.artur.rage + dt * rageGain);
+
+        // 100% Gas => EPIC MEGA-SHEPTUN!
+        if (s.stasik.gas >= 100) {
+          s.stasik.gas = 24;
+          s.gym.air = clamp(s.gym.air - 40);
+          s.artur.rage = clamp(s.artur.rage + 26);
+          s.gym.megaSheptun = true;
+        }
+
+        // 100% Grease => Slippery Barbell!
+        if (s.madzhamet.grease >= 100 && !s.gym.slipperyBar) {
+          s.madzhamet.grease = 55;
+          s.gym.slipperyBar = true;
+          s.artur.rage = clamp(s.artur.rage + 24);
+        }
+
+        if (s.gym.air < 34) s.gym.megaSheptun = true;
+        if (s.gym.air >= 62) s.gym.megaSheptun = false;
+
+        s.gym.level = Math.max(1, Math.floor((s.gym.xp || 0) / 100) + 1);
+        s.updatedAt = nowMs;
+        return s;
+      }
+
+      // 7. Visual & Sound Replay for Care Actions
+      function playActionFX(careType, isRemote, logText) {
+        if (isRemote && logText) showToast(logText);
+
+        var barbell = document.getElementById("svgBarbellGroup");
+        var blades = document.getElementById("svgVentBlades");
+
+        if (careType === "stasik_lift") {
+          playSfx("iron");
+          if (barbell) {
+            barbell.classList.remove("anim-barbell");
+            barbell.classList.add("anim-barbell-fast");
+            setTimeout(function () {
+              barbell.classList.remove("anim-barbell-fast");
+              barbell.classList.add("anim-barbell");
+            }, 2150);
+          }
+          showBubble("stasik", pickRandom(QUOTES.stasik_lift));
+        } else if (careType === "stasik_drink") {
+          playSfx("glug");
+          emitFx("fart", 8);
+          showBubble("stasik", pickRandom(QUOTES.stasik_drink));
+        } else if (careType === "stasik_vent") {
+          playSfx("wind");
+          emitFx("breeze", 26);
+          if (blades) {
+            blades.classList.remove("anim-fan-idle");
+            blades.classList.add("anim-fan-turbo");
+            setTimeout(function () {
+              blades.classList.remove("anim-fan-turbo");
+              blades.classList.add("anim-fan-idle");
+            }, 2400);
+          }
+          showBubble("stasik", pickRandom(QUOTES.stasik_fart));
+        } else if (careType === "mad_eat") {
+          playSfx("crunch");
+          emitFx("crumbs", 18);
+          showBubble("madzhamet", pickRandom(QUOTES.mad_eat));
+        } else if (careType === "mad_wipe") {
+          playSfx("glug");
+          showBubble("madzhamet", "Руки вытер, ледяным айраном запил — красота!");
+        } else if (careType === "mad_cat") {
+          playSfx("meow");
+          emitFx("cat", 15);
+          showBubble("madzhamet", pickRandom(QUOTES.mad_cat));
+        } else if (careType === "artur_calm") {
+          playSfx("glug");
+          showBubble("artur", pickRandom(QUOTES.artur_calm));
+        } else if (careType === "artur_pump") {
+          playSfx("grumble");
+          emitFx("tren", 18);
+          showBubble("artur", pickRandom(QUOTES.artur_pump));
+        }
+      }
+
+      // 8. Execute Care Action (Works for Local User & Bot Friends)
+      function executeCare(careType, customActor) {
+        buzzHaptic(24);
+        var now = Date.now();
+        state = applyTimeDecay(state, now);
+
+        var actor = customActor || {
+          uid: myUid,
+          name: myName,
+          icon: myDevice.icon,
+          device: myDevice.label
+        };
+
+        state.players[actor.uid] = {
+          uid: actor.uid,
+          name: actor.name,
+          icon: actor.icon,
+          device: actor.device,
+          lastSeen: now
+        };
+
+        var upg = state.gym.upgrades || {};
+        var who = actor.icon + " " + actor.name;
+        var msg = "";
+
+        if (careType === "stasik_lift") {
+          if (state.gym.slipperyBar) {
+            state.stasik.strength = clamp(state.stasik.strength + 8);
+            state.artur.rage = clamp(state.artur.rage + 12);
+            msg = who + ": Стасик жмёт, но руки скользят по чесночному грифу!";
+          } else {
+            var liftBonus = upg.goldPlates ? 28 : 20;
+            state.stasik.strength = clamp(state.stasik.strength + liftBonus);
+            msg = who + " подстраховал Стасика на сотке! (+" + liftBonus + "% Сила)";
+          }
+          state.stasik.gas = clamp(state.stasik.gas + 15);
+          state.gym.xp += 14;
+          if (state.stasik.gas >= 96) {
+            playSfx("megafart");
+            emitFx("fart", 28);
+            setTimeout(function () { showBubble("artur", pickRandom(QUOTES.artur_rage)); }, 700);
+          }
+        } else if (careType === "stasik_drink") {
+          state.stasik.courage = clamp(state.stasik.courage + 26);
+          state.stasik.gas = clamp(state.stasik.gas + 14);
+          state.artur.rage = clamp(state.artur.rage + 8);
+          state.gym.xp += 10;
+          msg = who + " плеснул Стасику 50г для храбрости!";
+        } else if (careType === "stasik_vent") {
+          var ventGain = upg.turboVent ? 55 : 36;
+          state.stasik.gas = clamp(state.stasik.gas - 45);
+          state.gym.air = clamp(state.gym.air + ventGain);
+          state.artur.rage = clamp(state.artur.rage - 14);
+          if (state.gym.air >= 58) state.gym.megaSheptun = false;
+          state.gym.xp += 12;
+          msg = who + " проветрил шептуна Стасика! Воздух +" + ventGain + "%";
+        } else if (careType === "mad_eat") {
+          var eatBonus = upg.neonSign ? 32 : 24;
+          state.madzhamet.fullness = clamp(state.madzhamet.fullness + eatBonus);
+          state.madzhamet.grease = clamp(state.madzhamet.grease + 25);
+          state.gym.air = clamp(state.gym.air - 7);
+          state.artur.rage = clamp(state.artur.rage + 9);
+          state.gym.xp += 13;
+          if (state.madzhamet.grease >= 96) {
+            state.gym.slipperyBar = true;
+            msg = who + " дал Шаурмяу — Маджамет испачкал гриф чесночным соусом!";
+            setTimeout(function () { showBubble("artur", "Кто гриф лавашом намазал?!"); }, 650);
+          } else {
+            msg = who + " вручил сочную Шаурмяу-Чаурмяу Маджамету!";
+          }
+        } else if (careType === "mad_wipe") {
+          state.madzhamet.grease = 0;
+          state.gym.slipperyBar = false;
+          state.madzhamet.fullness = clamp(state.madzhamet.fullness + 8);
+          state.artur.rage = clamp(state.artur.rage - 10);
+          state.gym.xp += 11;
+          msg = who + " дал салфетку и холодный айран Маджамету (гриф чист!)";
+        } else if (careType === "mad_cat") {
+          var catBonus = upg.neonSign ? 34 : 26;
+          state.madzhamet.catHappy = clamp(state.madzhamet.catHappy + catBonus);
+          state.artur.rage = clamp(state.artur.rage - 6);
+          state.gym.xp += 12;
+          msg = who + " угостил рыжего кота сочным мясом из шаурмы!";
+        } else if (careType === "artur_calm") {
+          state.artur.rage = clamp(state.artur.rage - 36);
+          state.artur.pump = clamp(state.artur.pump + 12);
+          state.gym.xp += 13;
+          msg = who + " намешал Артуру протеин с валерьянкой (Ярость ↓)";
+        } else if (careType === "artur_pump") {
+          state.artur.pump = clamp(state.artur.pump + 28);
+          state.artur.rage = clamp(state.artur.rage - 14);
+          state.gym.xp += 14;
+          msg = who + " похвалил венозную бицуху Артура Тренболона!";
+        }
+
+        state.gym.level = Math.max(1, Math.floor((state.gym.xp || 0) / 100) + 1);
+        var evId = makeId();
+        seenEventId = evId;
+        state.lastEvent = { id: evId, care: careType, text: msg, uid: actor.uid, ts: now };
+        state.logs.unshift({ id: evId, text: msg, ts: now });
+        state.logs = state.logs.slice(0, 18);
+        state.updatedAt = now;
+
+        playActionFX(careType, false, msg);
+        renderUI();
+        broadcastState();
+      }
+
+      // 9. Render Full UI from State
+      function setBar(valId, barId, value) {
+        var vEl = document.getElementById(valId);
+        var bEl = document.getElementById(barId);
+        if (vEl) vEl.textContent = value + "%";
+        if (bEl) bEl.style.width = value + "%";
+      }
+
+      function renderUI() {
+        var s = state;
+        var upg = s.gym.upgrades || {};
+
+        document.getElementById("badgeLevel").textContent = "LVL " + (s.gym.level || 1);
+        document.getElementById("xpHeaderBtn").textContent = (s.gym.xp || 0) + " XP";
+        document.getElementById("modalXpVal").textContent = (s.gym.xp || 0) + " XP";
+        document.getElementById("roomCodeLabel").textContent = roomCode;
+
+        // Air meter & Green Haze
+        var air = s.gym.air;
+        document.getElementById("airValLabel").textContent = air + "%";
+        var airBar = document.getElementById("airBarFill");
+        airBar.style.width = air + "%";
+        airBar.style.background = air < 38 ? "#f43f5e" : air < 65 ? "#fbbf24" : "linear-gradient(90deg,#a3e635,#34d399)";
+
+        var haze = document.getElementById("toxicHazeOverlay");
+        haze.style.opacity = air < 72 ? (((72 - air) / 72) * 0.85).toFixed(2) : "0";
+
+        document.getElementById("emergencyBanner").classList.toggle("is-hidden", !s.gym.megaSheptun);
+
+        // Stasik
+        setBar("valStasikStrength", "barStasikStrength", s.stasik.strength);
+        setBar("valStasikCourage", "barStasikCourage", s.stasik.courage);
+        setBar("valStasikGas", "barStasikGas", s.stasik.gas);
+
+        var stBody = document.getElementById("svgStasikBody");
+        var stTag = document.getElementById("tagStasik");
+        if (s.stasik.courage > 82) {
+          stBody.classList.add("anim-drunk");
+          stTag.textContent = "Косой в трениках 🥴";
+        } else {
+          stBody.classList.remove("anim-drunk");
+          stTag.textContent = s.stasik.gas > 75 ? "Клапан на пределе 🤢" : "Жмёт бодро 🔥";
+        }
+
+        // Madzhamet
+        setBar("valMadFull", "barMadFull", s.madzhamet.fullness);
+        setBar("valMadGrease", "barMadGrease", s.madzhamet.grease);
+        setBar("valMadCat", "barMadCat", s.madzhamet.catHappy);
+
+        var grW = s.madzhamet.grease > 58 ? "3" : "0";
+        document.getElementById("svgMadHandL").setAttribute("stroke-width", grW);
+        document.getElementById("svgMadHandR").setAttribute("stroke-width", grW);
+        document.getElementById("svgSlipperyBar").setAttribute("opacity", s.gym.slipperyBar ? "0.95" : "0");
+        document.getElementById("tagMadzhamet").textContent = s.gym.slipperyBar
+          ? "Гриф в соусе! 🧄"
+          : s.madzhamet.catHappy < 35
+          ? "Кот орёт МЯУ! 🐱"
+          : "Шаурмяу-кайф 🥙";
+
+        // Artur
+        setBar("valArturPump", "barArturPump", s.artur.pump);
+        setBar("valArturRage", "barArturRage", s.artur.rage);
+
+        var arWrap = document.getElementById("svgArturWrap");
+        var arTag = document.getElementById("tagArtur");
+        if (s.artur.rage > 70) {
+          arWrap.classList.remove("anim-tren-idle");
+          arWrap.classList.add("anim-tren-rage");
+          arTag.textContent = "БОМБИТ ЖЁСТКО! 🤬";
+        } else {
+          arWrap.classList.remove("anim-tren-rage");
+          arWrap.classList.add("anim-tren-idle");
+          arTag.textContent = "Флексит бицухой 💪";
+        }
+
+        // Visual Upgrades on SVG
+        document.getElementById("svgFanRing").setAttribute("stroke", upg.turboVent ? "#22d3ee" : "#64748b");
+        var plateFill = upg.goldPlates ? "url(#goldPlate)" : "#ef4444";
+        document.getElementById("plateL1").setAttribute("fill", plateFill);
+        document.getElementById("plateR1").setAttribute("fill", plateFill);
+        document.getElementById("svgSignText").textContent = upg.neonSign ? "🥙 ШАУРМЯУ GYM 40°" : "КАЧАЛКА «ОЛИМП 40°»";
+        document.getElementById("svgUpgRug").setAttribute("opacity", upg.wallRug ? "0.92" : "0");
+
+        // Shop Buttons
+        ["turboVent:90", "goldPlates:140", "neonSign:180", "wallRug:220"].forEach(function (pair) {
+          var parts = pair.split(":");
+          var btn = document.getElementById("upgBtn_" + parts[0]);
+          if (!btn) return;
+          if (upg[parts[0]]) {
+            btn.textContent = "✅ В зале";
+            btn.disabled = true;
+          } else {
+            btn.textContent = parts[1] + " XP";
+            btn.disabled = false;
+          }
+        });
+
+        // 4 Player Slots
+        var slotsEl = document.getElementById("slotsContainer");
+        var now = Date.now();
+        var activePlayers = Object.keys(s.players || {})
+          .map(function (k) { return s.players[k]; })
+          .filter(function (p) { return p && now - (p.lastSeen || 0) < 120000; })
+          .slice(0, 4);
+
+        var defaultDevices = ["💻 MacBook", "🖥️ Windows", "📱 iPhone", "🤖 Android"];
+        var slotsHtml = "";
+        for (var idx = 0; idx < 4; idx++) {
+          var pl = activePlayers[idx];
+          if (pl) {
+            var isMe = pl.uid === myUid;
+            slotsHtml +=
+              '<div class="player-slot ' + (isMe ? "me" : "") + '">' +
+                '<span style="font-size:15px">' + escapeText(pl.icon || "🕹️") + '</span>' +
+                '<div class="slot-info">' +
+                  '<div class="slot-name">' + escapeText(pl.name) + (isMe ? " (Вы)" : "") + '</div>' +
+                  '<div class="slot-dev">' + escapeText(pl.device || "") + '</div>' +
+                '</div>' +
+              '</div>';
+          } else {
+            slotsHtml +=
+              '<div class="player-slot empty" data-action="open-modal" data-modal="roomModal">' +
+                '<span>➕ ' + defaultDevices[idx] + '</span>' +
+              '</div>';
+          }
+        }
+        slotsEl.innerHTML = slotsHtml;
+
+        // Logs
+        var logEl = document.getElementById("logList");
+        logEl.innerHTML = (s.logs || []).slice(0, 10).map(function (row) {
+          var d = new Date(row.ts || now);
+          var t = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          return '<div class="log-row"><span>' + escapeText(row.text) + '</span><span class="log-time mono">' + t + '</span></div>';
+        }).join("");
+      }
+
+      // 10. View Mode & Tab Switching
+      function applyViewMode(mode) {
+        viewMode = mode;
+        var shell = document.getElementById("appShell");
+        var rightCol = document.getElementById("rightCardsCol");
+        var macDock = document.getElementById("macQuickDock");
+        var mobTabs = document.getElementById("mobileCharTabs");
+        var feed = document.getElementById("liveFeedPanel");
+
+        shell.classList.remove("mode-mac", "mode-mobile");
+        ["Full", "Mac", "Mobile"].forEach(function (m) {
+          document.getElementById("modeBtn" + m).classList.remove("active");
+        });
+
+        if (mode === "mac") {
+          shell.classList.add("mode-mac");
+          document.getElementById("modeBtnMac").classList.add("active");
+          rightCol.classList.add("is-hidden");
+          macDock.classList.remove("is-hidden");
+          mobTabs.classList.add("is-hidden");
+          feed.classList.add("is-hidden");
+        } else if (mode === "mobile") {
+          shell.classList.add("mode-mobile");
+          document.getElementById("modeBtnMobile").classList.add("active");
+          rightCol.classList.remove("is-hidden");
+          macDock.classList.add("is-hidden");
+          mobTabs.classList.remove("is-hidden");
+          feed.classList.remove("is-hidden");
+          applyMobileTab(mobileTab);
+        } else {
+          document.getElementById("modeBtnFull").classList.add("active");
+          rightCol.classList.remove("is-hidden");
+          macDock.classList.add("is-hidden");
+          mobTabs.classList.add("is-hidden");
+          feed.classList.remove("is-hidden");
+          ["cardStasik", "cardMadzhamet", "cardArtur"].forEach(function (id) {
+            document.getElementById(id).classList.remove("is-hidden");
+          });
+        }
+        setTimeout(resizeFxCanvas, 50);
+      }
+
+      function applyMobileTab(tab) {
+        mobileTab = tab;
+        if (viewMode !== "mobile") return;
+        var cfg = {
+          stasik: { card: "cardStasik", btn: "tabBtnStasik", cls: "active-stasik" },
+          madzhamet: { card: "cardMadzhamet", btn: "tabBtnMadzhamet", cls: "active-madzhamet" },
+          artur: { card: "cardArtur", btn: "tabBtnArtur", cls: "active-artur" }
+        };
+        Object.keys(cfg).forEach(function (k) {
+          var c = document.getElementById(cfg[k].card);
+          var b = document.getElementById(cfg[k].btn);
+          b.className = "tab-btn" + (k === tab ? " " + cfg[k].cls : "");
+          c.classList.toggle("is-hidden", k !== tab);
+        });
+      }
+
+      // 11. Co-op Bot Friends Simulator (Test 4-device care right inside preview!)
+      var BOT_ROSTER = [
+        { uid: "bot-win", name: "Димон-ПК", icon: "🖥️", device: "Windows" },
+        { uid: "bot-ios", name: "Лёха-Айфон", icon: "📱", device: "iPhone" },
+        { uid: "bot-and", name: "Руслан-Дроид", icon: "🤖", device: "Android" }
+      ];
+
+      function toggleBots() {
+        botsActive = !botsActive;
+        var lbl = document.getElementById("botBtnLabel");
+        if (botsActive) {
+          lbl.textContent = "Кенты в зале (ВКЛ)";
+          var now = Date.now();
+          BOT_ROSTER.forEach(function (b) {
+            state.players[b.uid] = { uid: b.uid, name: b.name, icon: b.icon, device: b.device, lastSeen: now };
+          });
+          showToast("🤖 Трое кентов (Windows, iPhone, Android) залетели в комнату!");
+          renderUI();
+          botTimer = setInterval(function () {
+            if (!botsActive) return;
+            var bot = pickRandom(BOT_ROSTER);
+            // Smart bot chooses helpful action!
+            var action = "stasik_lift";
+            if (state.gym.air < 55 || state.stasik.gas > 72) action = "stasik_vent";
+            else if (state.gym.slipperyBar || state.madzhamet.grease > 70) action = "mad_wipe";
+            else if (state.artur.rage > 62) action = "artur_calm";
+            else if (state.madzhamet.fullness < 55) action = "mad_eat";
+            else if (state.madzhamet.catHappy < 55) action = "mad_cat";
+            else action = pickRandom(["stasik_lift", "stasik_drink", "mad_eat", "artur_pump"]);
+
+            executeCare(action, bot);
+            if (Math.random() < 0.35) {
+              spawnFloatingEmoji(pickRandom(["😂", "💨", "🥙", "💉", "🔥"]), "Красава, брат!", bot.icon + " " + bot.name);
+            }
+          }, 4200);
+        } else {
+          lbl.textContent = "Тест с кентами-ботами";
+          if (botTimer) clearInterval(botTimer);
+          BOT_ROSTER.forEach(function (b) {
+            delete state.players[b.uid];
+          });
+          showToast("Кенты-боты пошли отдыхать в раздевалку.");
+          renderUI();
+        }
+      }
+
+      // 12. Global Delegated Click Listener (ZERO inline onclick dependencies!)
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest("[data-action]");
+        if (!el) {
+          // Click on modal backdrop closes modal
+          if (e.target.classList && e.target.classList.contains("modal-backdrop")) {
+            e.target.classList.add("is-hidden");
+          }
+          return;
+        }
+
+        var act = el.getAttribute("data-action");
+
+        if (act === "care") {
+          executeCare(el.getAttribute("data-care"));
+        } else if (act === "click-char") {
+          var ch = el.getAttribute("data-char");
+          if (ch === "stasik") executeCare(state.stasik.gas > 78 ? "stasik_vent" : "stasik_lift");
+          else if (ch === "madzhamet") executeCare("mad_eat");
+          else if (ch === "artur") {
+            buzzHaptic(20);
+            playSfx("grumble");
+            emitFx("tren", 14);
+            showBubble("artur", pickRandom(QUOTES.artur_rage));
+          }
+        } else if (act === "set-mode") {
+          playSfx("chirp");
+          applyViewMode(el.getAttribute("data-mode"));
+        } else if (act === "switch-tab") {
+          playSfx("chirp");
+          applyMobileTab(el.getAttribute("data-tab"));
+        } else if (act === "toggle-sound") {
+          soundOn = !soundOn;
+          document.getElementById("soundIcon").textContent = soundOn ? "🔊" : "🔇";
+          if (soundOn) playSfx("chirp");
+          showToast(soundOn ? "🔊 Звук качалки включён!" : "🔇 Звук выключен");
+        } else if (act === "open-modal") {
+          var mId = el.getAttribute("data-modal");
+          if (mId === "roomModal") {
+            document.getElementById("inpPlayerName").value = myName;
+            document.getElementById("inpRoomCode").value = roomCode;
+            document.getElementById("lblMyDevice").textContent = myDevice.icon + " " + myDevice.label;
+          }
+          document.getElementById(mId).classList.remove("is-hidden");
+        } else if (act === "close-modal") {
+          document.getElementById(el.getAttribute("data-modal")).classList.add("is-hidden");
+        } else if (act === "random-room") {
+          document.getElementById("inpRoomCode").value = "GYM-" + Math.floor(100 + Math.random() * 899);
+        } else if (act === "save-room") {
+          var nVal = document.getElementById("inpPlayerName").value.trim();
+          var cVal = document.getElementById("inpRoomCode").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+          if (nVal) {
+            myName = nVal.slice(0, 16);
+            safeSet("kg_name", myName);
+          }
+          roomCode = cVal || "GYM-777";
+          safeSet("kg_room", roomCode);
+          state.players[myUid] = { uid: myUid, name: myName, icon: myDevice.icon, device: myDevice.label, lastSeen: Date.now() };
+          document.getElementById("roomModal").classList.add("is-hidden");
+          renderUI();
+          if (window.KGNet && window.KGNet.switchRoom) window.KGNet.switchRoom(roomCode);
+          showToast("✅ Вы вошли в комнату " + roomCode + " как " + myName);
+        } else if (act === "copy-room") {
+          var copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(roomCode);
+              copied = true;
+            }
+          } catch (err) {}
+          if (!copied) {
+            try {
+              var ta = document.createElement("textarea");
+              ta.value = roomCode;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+            } catch (err2) {}
+          }
+          showToast("📋 Код комнаты " + roomCode + " скопирован!");
+        } else if (act === "send-emoji") {
+          var em = el.getAttribute("data-emoji");
+          var lb = el.getAttribute("data-label");
+          var sender = myDevice.icon + " " + myName;
+          var emId = makeId();
+          seenEmojiId = emId;
+          state.lastEmoji = { id: emId, emoji: em, label: lb, sender: sender, ts: Date.now() };
+          spawnFloatingEmoji(em, lb, sender);
+          broadcastState();
+        } else if (act === "buy-upgrade") {
+          var key = el.getAttribute("data-upg");
+          var cost = parseInt(el.getAttribute("data-cost"), 10) || 100;
+          if (state.gym.upgrades[key]) return;
+          if ((state.gym.xp || 0) < cost) {
+            showToast("⚠️ Не хватает очков Братства! Нужно " + cost + " XP.");
+            return;
+          }
+          state.gym.xp -= cost;
+          state.gym.upgrades[key] = true;
+          playSfx("iron");
+          var upgTitles = {
+            turboVent: "🌀 Вытяжка Турбо-Бриз",
+            goldPlates: "🪙 Золотые блины 25кг",
+            neonSign: "🪧 Вывеска ШАУРМЯУ GYM",
+            wallRug: "🧶 Бабушкин ковёр силы"
+          };
+          var uMsg = "🏆 " + myDevice.icon + " " + myName + " купил в зал: " + upgTitles[key] + "!";
+          state.logs.unshift({ id: makeId(), text: uMsg, ts: Date.now() });
+          renderUI();
+          broadcastState();
+          showToast("🎉 Куплено: " + upgTitles[key]);
+        } else if (act === "toggle-bots") {
+          toggleBots();
+        }
+      });
+
+      // 13. Bridge Hooks for Isolated Async Network Sync Layer
+      function broadcastState() {
+        if (window.KGNet && window.KGNet.publish) {
+          window.KGNet.publish(roomCode, state);
+        }
+      }
+
+      window.KGEngine = {
+        getRoom: function () { return roomCode; },
+        getState: function () { return state; },
+        getIdentity: function () {
+          return { uid: myUid, name: myName, icon: myDevice.icon, device: myDevice.label };
+        },
+        receiveRemoteState: function (remote) {
+          if (!remote || !remote.stasik) return;
+          if (remote.lastEvent && remote.lastEvent.id !== seenEventId) {
+            var first = seenEventId === null;
+            seenEventId = remote.lastEvent.id;
+            if (!first && remote.lastEvent.uid !== myUid) {
+              playActionFX(remote.lastEvent.care, true, remote.lastEvent.text);
+            }
+          }
+          if (remote.lastEmoji && remote.lastEmoji.id !== seenEmojiId) {
+            var firstEm = seenEmojiId === null;
+            seenEmojiId = remote.lastEmoji.id;
+            if (!firstEm) {
+              spawnFloatingEmoji(remote.lastEmoji.emoji, remote.lastEmoji.label, remote.lastEmoji.sender);
+            }
+          }
+          state = applyTimeDecay(remote, Date.now());
+          state.players[myUid] = {
+            uid: myUid,
+            name: myName,
+            icon: myDevice.icon,
+            device: myDevice.label,
+            lastSeen: Date.now()
+          };
+          renderUI();
+        },
+        setNetBadge: function (label) {
+          var s1 = document.getElementById("netStatusText");
+          var s2 = document.getElementById("lblTransportInfo");
+          if (s1) s1.textContent = label;
+          if (s2) s2.textContent = label;
+        }
+      };
+
+      // Periodic Smooth Decay & Ambient Animation Loop
+      setInterval(function () {
+        state = applyTimeDecay(state, Date.now());
+        state.players[myUid] = {
+          uid: myUid,
+          name: myName,
+          icon: myDevice.icon,
+          device: myDevice.label,
+          lastSeen: Date.now()
+        };
+        if (state.stasik.gas > 70 && Math.random() < 0.35) emitFx("fart", 4);
+        if (state.madzhamet.fullness > 50 && Math.random() < 0.3) emitFx("crumbs", 3);
+        if (state.artur.rage > 68 && Math.random() < 0.25) showBubble("artur", pickRandom(QUOTES.artur_rage));
+        renderUI();
+      }, 1600);
+
+      // Instant Boot on 0ms!
+      resizeFxCanvas();
+      tickParticles();
+      applyViewMode(viewMode);
+      renderUI();
+      setTimeout(function () {
+        showBubble("madzhamet", "Салам, брат! Жми кнопки — шаурмяу горячая, Стасик уже на жиме!");
+      }, 500);
+    })();
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- ISOLATED ASYNC MULTIPLAYER LAYER (Broadcast + Firestore + MQTT) -->
+  <!-- Wrapped in pure try/catch with dynamic import() so network -->
+  <!-- restrictions can NEVER break buttons or offline gameplay!  -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      var bcChannel = null;
+      var firestorePublish = null;
+      var firestoreSwitch = null;
+      var mqttClient = null;
+      var activeTopic = null;
+
+      function setupBroadcastChannel(code) {
+        try {
+          if (bcChannel) bcChannel.close();
+          if (typeof BroadcastChannel !== "undefined") {
+            bcChannel = new BroadcastChannel("kachalka_gochi_" + code);
+            bcChannel.onmessage = function (ev) {
+              if (ev && ev.data && window.KGEngine) {
+                window.KGEngine.receiveRemoteState(ev.data);
+              }
+            };
+          }
+        } catch (e) {}
+      }
+
+      // 1. Setup same-browser multi-tab sync immediately
+      if (window.KGEngine) {
+        setupBroadcastChannel(window.KGEngine.getRoom());
+      }
+
+      // 2. Dynamic Firebase Firestore Sync (when __firebase_config is present)
+      (async function initCloudFirestore() {
+        try {
+          if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+          var cfg = JSON.parse(__firebase_config);
+          var appMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+          var authMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+          var fsMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+
+          var app = appMod.initializeApp(cfg);
+          var auth = authMod.getAuth(app);
+          var db = fsMod.getFirestore(app);
+          var appId = typeof __app_id !== "undefined" ? __app_id : "kachalka-gochi-app";
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(auth);
+          }
+
+          var unsub = null;
+          function bindFirestoreRoom(code) {
+            if (!auth.currentUser) return;
+            if (unsub) unsub();
+            var ref = fsMod.doc(db, "artifacts", appId, "public", "data", "kachalka_rooms_v2", code);
+            unsub = fsMod.onSnapshot(
+              ref,
+              function (snap) {
+                if (snap.exists() && window.KGEngine) {
+                  window.KGEngine.receiveRemoteState(snap.data());
+                }
+              },
+              function () {}
+            );
+            // Announce presence
+            var cur = window.KGEngine.getState();
+            fsMod.setDoc(ref, cur, { merge: true }).catch(function () {});
+          }
+
+          firestorePublish = function (code, data) {
+            if (!auth.currentUser) return;
+            var ref = fsMod.doc(db, "artifacts", appId, "public", "data", "kachalka_rooms_v2", code);
+            fsMod.setDoc(ref, data).catch(function () {});
+          };
+
+          firestoreSwitch = bindFirestoreRoom;
+          bindFirestoreRoom(window.KGEngine.getRoom());
+          window.KGEngine.setNetBadge("☁️ Облако онлайн (4 устройства)");
+        } catch (err) {
+          // Silently continue if Firebase is unreachable
+        }
+      })();
+
+      // 3. Optional Public MQTT-over-WSS P2P Relay (Works on Netlify / GitHub Pages / Standalone!)
+      (async function initStandaloneMqtt() {
+        try {
+          if (typeof __firebase_config !== "undefined" && __firebase_config) return;
+          var mqttMod = await import("https://unpkg.com/mqtt@5.3.4/dist/mqtt.esm.js");
+          var connectFn = mqttMod.connect || (mqttMod.default && mqttMod.default.connect);
+          if (!connectFn) return;
+
+          mqttClient = connectFn("wss://broker.emqx.io:8084/mqtt", {
+            connectTimeout: 5000,
+            reconnectPeriod: 6000
+          });
+
+          mqttClient.on("connect", function () {
+            if (!window.KGEngine) return;
+            subscribeMqttRoom(window.KGEngine.getRoom());
+            window.KGEngine.setNetBadge("🌐 Прямой P2P-онлайн активен");
+          });
+
+          mqttClient.on("message", function (topic, payload) {
+            try {
+              if (topic === activeTopic && window.KGEngine) {
+                var parsed = JSON.parse(payload.toString());
+                window.KGEngine.receiveRemoteState(parsed);
+              }
+            } catch (e) {}
+          });
+        } catch (e) {
+          // Offline / strict CSP fallback — core game continues working 100%
+        }
+      })();
+
+      function subscribeMqttRoom(code) {
+        try {
+          if (!mqttClient || !mqttClient.connected) return;
+          if (activeTopic) mqttClient.unsubscribe(activeTopic);
+          activeTopic = "kachalka_gochi_v2/room/" + code;
+          mqttClient.subscribe(activeTopic);
+        } catch (e) {}
+      }
+
+      window.KGNet = {
+        publish: function (code, stateObj) {
+          try {
+            if (bcChannel) bcChannel.postMessage(stateObj);
+          } catch (e) {}
+          try {
+            if (firestorePublish) firestorePublish(code, stateObj);
+          } catch (e) {}
+          try {
+            if (mqttClient && mqttClient.connected) {
+              mqttClient.publish("kachalka_gochi_v2/room/" + code, JSON.stringify(stateObj));
+            }
+          } catch (e) {}
+        },
+        switchRoom: function (code) {
+          setupBroadcastChannel(code);
+          if (firestoreSwitch) firestoreSwitch(code);
+          subscribeMqttRoom(code);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
